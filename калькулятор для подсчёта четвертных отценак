@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор четвертного балла | Школьный помощник</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .current-stats {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .stat-label {
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .recommendation h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .recommendation p {
+            color: #555;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .success {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            margin: 2px;
+        }
+
+        .quick-example {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .quick-example a {
+            color: #667eea;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .quick-example a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .stat-value {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Калькулятор четвертного балла</h1>
+        <div class="subtitle">10-балльная система оценивания</div>
+        
+        <div class="input-group">
+            <label>📝 Ваши текущие оценки (через пробел):</label>
+            <textarea id="grades" placeholder="Например: 7 8 9 7 8 10"></textarea>
+        </div>
+        
+        <div class="input-group">
+            <label>🎯 Желаемый четвертной балл (1-10):</label>
+            <input type="number" id="target" placeholder="8" min="1" max="10" step="0.1">
+        </div>
+        
+        <button onclick="calculate()">Рассчитать</button>
+        
+        <div class="quick-example">
+            📌 Пример: <a onclick="setExample()">7 8 9 7 8</a>
+        </div>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        function calculate() {
+            const gradesText = document.getElementById('grades').value;
+            const target = parseFloat(document.getElementById('target').value);
+            
+            // Проверка ввода
+            if (!gradesText.trim()) {
+                showError('Пожалуйста, введите хотя бы одну оценку');
+                return;
+            }
+            
+            if (isNaN(target) || target < 1 || target > 10) {
+                showError('Пожалуйста, введите желаемый балл от 1 до 10');
+                return;
+            }
+            
+            // Парсим оценки
+            const gradesArray = gradesText.trim().split(/\s+/).map(Number);
+            
+            // Проверяем, что все оценки в допустимом диапазоне
+            const invalidGrades = gradesArray.filter(g => isNaN(g) || g < 1 || g > 10);
+            if (invalidGrades.length > 0) {
+                showError('Все оценки должны быть числами от 1 до 10');
+                return;
+            }
+            
+            // Вычисляем текущий средний балл
+            const currentSum = gradesArray.reduce((a, b) => a + b, 0);
+            const currentCount = gradesArray.length;
+            const currentAverage = currentSum / currentCount;
+            
+            // Если уже достигнут желаемый балл
+            if (currentAverage >= target) {
+                showSuccess(currentAverage, currentCount, target, gradesArray);
+                return;
+            }
+            
+            // Ищем минимальное количество оценок для достижения цели
+            let neededGrades = null;
+            let neededSum = null;
+            let neededCount = null;
+            
+            for (let i = 1; i <= 50; i++) {
+                const newSum = currentSum + (i * target);
+                const newAverage = newSum / (currentCount + i);
+                
+                if (newAverage >= target) {
+                    neededGrades = i;
+                    neededSum = newSum;
+                    neededCount = currentCount + i;
+                    break;
+                }
+            }
+            
+            // Также считаем, сколько нужно 10-ок
+            let neededTens = 0;
+            let tempSum = currentSum;
+            let tempCount = currentCount;
+            while ((tempSum / tempCount) < target) {
+                tempSum += 10;
+                tempCount++;
+                neededTens++;
+                if (neededTens > 100) break;
+            }
+            
+            showResult(currentAverage, currentCount, target, neededGrades, neededTens, gradesArray);
+        }
+        
+        function showError(message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <div class="error" style="text-align: center; padding: 20px;">
+                    ⚠️ ${message}
+                </div>
+            `;
+            resultDiv.classList.add('show');
+        }
+        
+        function showSuccess(currentAverage, currentCount, target, grades) {
+            const resultDiv = document.getElementById('result');
+            const roundedAverage = currentAverage.toFixed(2);
+            
+            resultDiv.innerHTML = `
+                <div class="current-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">📊 Текущий средний балл:</span>
+                        <span class="stat-value">${roundedAverage}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📝 Количество оценок:</span>
+                        <span class="stat-value">${currentCount}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🎯 Желаемый балл:</span>
+                        <span class="stat-value">${target}</span>
+                    </div>
+                </div>
+                <div class="recommendation" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
+                    <h3>✅ Отлично!</h3>
+                    <p>Ваш текущий средний балл <strong>${roundedAverage}</strong> уже выше или равен желаемому баллу <strong>${target}</strong>.</p>
+                    <p>🎉 Поздравляю! Чтобы сохранить результат, старайтесь не получать оценки ниже ${target}.</p>
+                </div>
+            `;
+            resultDiv.classList.add('show');
+        }
+        
+        function showResult(currentAverage, currentCount, target, neededGrades, neededTens, grades) {
+            const resultDiv = document.getElementById('result');
+            const roundedAverage = currentAverage.toFixed(2);
+            
+            let resultHTML = `
+                <div class="current-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">📊 Текущий средний балл:</span>
+                        <span class="stat-value">${roundedAverage}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📝 Количество оценок:</span>
+                        <span class="stat-value">${currentCount}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🎯 Желаемый балл:</span>
+                        <span class="stat-value">${target}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📈 Нужно поднять на:</span>
+                        <span class="stat-value">${(target - currentAverage).toFixed(2)} балла</span>
+                    </div>
+                </div>
+            `;
+            
+            if (neededGrades !== null) {
+                resultHTML += `
+                    <div class="recommendation">
+                        <h3>✨ Рекомендация:</h3>
+                        <p>Если вы будете получать оценки по <strong>${target}</strong> баллов:</p>
+                        <p>📌 Нужно получить еще <strong>${neededGrades}</strong> ${getDeclension(neededGrades, 'оценку', 'оценки', 'оценок')}</p>
+                        <p>📊 Средний балл станет: <strong>${(currentAverage + (target - currentAverage) * neededGrades / (currentCount + neededGrades)).toFixed(2)}</strong></p>
+                    </div>
+                `;
+            } else {
+                resultHTML += `
+                    <div class="recommendation">
+                        <h3>⚠️ Сложная задача</h3>
+                        <p>Для достижения балла ${target} потребуется очень много отличных оценок.</p>
+                        <p>💡 Попробуйте:</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Поставить более реалистичную цель</li>
+                            <li>Сосредоточиться на улучшении текущих оценок</li>
+                            <li>Поговорить с учителем о дополнительных заданиях</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (neededTens <= 30) {
+                resultHTML += `
+                    <div class="recommendation" style="margin-top: 15px;">
+                        <h3>💪 Самый быстрый путь:</h3>
+                        <p>Если получать только <strong>10</strong> (максимальный балл):</p>
+                        <p>📌 Нужно получить <strong>${neededTens}</strong> ${getDeclension(neededTens, 'десятку', 'десятки', 'десяток')}</p>
+                    </div>
+                `;
+            }
+            
+            resultHTML += `
+                <div class="recommendation" style="margin-top: 15px;">
+                    <h3>💡 Советы:</h3>
+                    <p>• Каждая оценка выше ${target.toFixed(1)} приближает вас к цели</p>
+                    <p>• Старайтесь не получать оценки ниже ${target.toFixed(1)}</p>
+                    <p>• Активно работайте на уроках и выполняйте дополнительные задания</p>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.classList.add('show');
+        }
+        
+        function getDeclension(number, one, few, many) {
+            const n = Math.abs(number);
+            if (n % 10 === 1 && n % 100 !== 11) return one;
+            if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) return few;
+            return many;
+        }
+        
+        function setExample() {
+            document.getElementById('grades').value = '7 8 9 7 8';
+            document.getElementById('target').value = '8';
+            calculate();
+        }
+        
+        // Добавляем возможность нажать Enter для быстрого расчета
+        document.getElementById('target').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculate();
+            }
+        });
+        
+        document.getElementById('grades').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                calculate();
+            }
+        });
+    </script>
+</body>
+</html>
